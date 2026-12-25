@@ -7,11 +7,11 @@ import * as path from "node:path";
 
 const inputDir = process.env.MAKEFUN_INPUT_DIR || "/input";
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-const inputs = fs.readdirSync(inputDir).filter((name) => name.endsWith(".in"));
+const inputs = fs.readdirSync(inputDir).filter((name) => name.endsWith(".in")).sort();
 if (inputs.length !== 1) throw new Error("Expected exactly one .in file");
 
 const inputPath = path.join(inputDir, inputs[0]);
-const lines = fs.readFileSync(inputPath, "utf8").trim().split(/\r?\n/);
+const lines = fs.readFileSync(inputPath, "utf8").replace(/^\uFEFF/, "").trimEnd().split(/\r?\n/);
 const n = Number(lines[0]);
 if (!Number.isInteger(n) || n < 1 || n > 6000 || lines.length !== n + 1) {
   throw new Error("Invalid input");
@@ -25,6 +25,9 @@ for (let i = 1; i <= n; i++) {
   }
 
   const [order, size, ceiling, capacity, seat] = fields;
+  if (order < 1 || order > 30 || size < 1 || size > 5 || ceiling < 8 || ceiling > 28 || capacity < 0 || capacity > 24 || (seat !== 1 && seat !== 2)) {
+    throw new Error(`Invalid row ${i}: field out of range`);
+  }
   const floor = 3 * size + 1;
   if (size > capacity || ceiling < floor) {
     output.push("pass");
